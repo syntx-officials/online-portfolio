@@ -1,0 +1,57 @@
+---
+// Personal-info picker (replaces the reference's "Color" select).
+// The line above the button shows the selected item's value; the button shows the item's label.
+// Behaviour: src/scripts/info-select.ts. Data: featuredProduct.info in src/data/site.ts.
+import Icon from '@/components/ui/Icon.astro';
+import type { InfoItem } from '@/data/site';
+
+interface Props { items: InfoItem[]; pending: string }
+const { items, pending } = Astro.props;
+const first = items[0];
+---
+<div class="relative" data-info-select data-open="false" data-pending={pending}>
+  <!-- selected value (live so screen readers hear the change) -->
+  <p class="label mt-[30px] min-h-[13px] text-[11px] leading-[1.2]" aria-live="polite" data-info-value>
+    {first.value}
+  </p>
+
+  <button
+    type="button"
+    class="label mt-3 flex h-[44px] w-full items-center justify-between border border-ink/80 bg-white/40 px-4 text-[11px]"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls="info-listbox"
+    data-info-trigger
+  >
+    <span class="flex items-center gap-3">
+      <span class="size-[14px] border border-ink/30 bg-ink"></span>
+      <span data-info-label>{first.label}</span>
+    </span>
+    <Icon name="chevron-down" size={14} class="transition-transform duration-200 ease-out-strong in-data-[open=true]:rotate-180" />
+  </button>
+
+  <ul
+    id="info-listbox"
+    role="listbox"
+    aria-label="Personal information"
+    tabindex="-1"
+    class="pointer-events-none absolute inset-x-0 top-full z-20 origin-top -translate-y-1 border border-t-0 border-ink/80 bg-paper opacity-0 shadow-[0_14px_28px_-18px_rgb(0_0_0/0.35)] transition-[opacity,translate] duration-200 ease-out-strong in-data-[open=true]:pointer-events-auto in-data-[open=true]:translate-y-0 in-data-[open=true]:opacity-100"
+    data-info-list
+  >
+    {items.map((it, i) => (
+      <li
+        role="option"
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex="-1"
+        data-id={it.id}
+        data-label={it.label}
+        data-value={it.value ?? ''}
+        data-href={it.href ?? ''}
+        data-external={it.external ? 'true' : 'false'}
+        class="label flex h-[35px] cursor-pointer items-center px-4 text-[11px] transition-colors duration-150 hover:bg-ink hover:text-white focus:bg-ink focus:text-white focus:outline-none aria-selected:bg-ink aria-selected:text-white"
+      >
+        {it.label}
+      </li>
+    ))}
+  </ul>
+</div>

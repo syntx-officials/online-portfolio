@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+.vercel
+# third-party design skills installed for Claude (not part of the site)
+.claude/skills/
+.claude/settings.local.json

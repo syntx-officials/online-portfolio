@@ -1,0 +1,17 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { features } from '@/data/site';
+---
+<section class="grid border-y border-line bg-stone lg:grid-cols-4 sm:max-lg:grid-cols-2" aria-label="How I work">
+  {features.map((f, i) => (
+    <div class={`flex h-[115px] items-center gap-[26px] px-[42px] ${i > 0 ? 'lg:border-l border-line' : ''} max-lg:border-b`}>
+      <Icon name={f.icon} size={38} strokeWidth={0.9} class="text-ink/85" />
+      <div>
+        <h3 class="label text-[11px] font-semibold">{f.title}</h3>
+        <p class="mt-[9px] text-[13px] leading-[1.5] text-ink/70">
+          {f.text.map((l) => <span class="block">{l}</span>)}
+        </p>
+      </div>
+    </div>
+  ))}
+</section>

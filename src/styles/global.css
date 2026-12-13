@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+/* ── Design tokens (source of truth: docs/memory/DESIGN_SPEC.md) ── */
+@theme {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0d0d0d;        /* near-black: header cart, buttons, bands, footer */
+  --color-paper: #f2f2f0;      /* hero panels */
+  --color-bone: #ebebe8;       /* collection section */
+  --color-stone: #e2e2df;      /* feature strip */
+  --color-line: #cfcfca;       /* hairlines on light */
+  --color-mute: #6b6b68;       /* secondary text on light */
+  --color-card: #1b1b1b;       /* carousel cards */
+  --color-orange: #ff5a1f;     /* accent */
+  --color-ph-light: #c4c4c0;   /* blank photo on light */
+  --color-ph-dark: #2a2a2a;    /* blank photo on dark */
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  /* In-page links (Experience, Mission, Scroll to discover…) glide instead of jumping,
+     and stop below the 56px sticky header instead of hiding the section's top under it. */
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  [id] { scroll-margin-top: 56px; }
+  body { @apply bg-paper text-ink font-sans; }
+  :focus-visible { outline: 2px solid var(--color-orange); outline-offset: 2px; }
+  ::selection { background: var(--color-orange); color: #fff; }
+}
+
+@layer components {
+  /* tracked uppercase micro label used everywhere in the reference */
+  .label { @apply text-[11px] font-medium uppercase tracking-[0.16em] leading-none; }
+  .vtext { writing-mode: vertical-rl; transform: rotate(180deg); }
+}
+
+/* ── Collection carousel slots (measured from reference on a 1440 canvas) ── */
+/* Cards are always 401×552 inside (no reflow while moving). A slot is:
+   --x/--y  screen offset of the card's top-left from the stage centre / top
+   --s      uniform scale (slot height / 552)
+   --clipL / --clipR  how much of the card's left / right side is cut away, in unscaled px
+            (slot width on screen = (401 - clip) × s). Cards LEFT of centre are cut on
+            the right, cards RIGHT of centre on the left, so the hard cut edge always faces
+            the centre and sits under the nearer card; the shadow only shows on outer edges.
+            -80px = "not cut, leave room for the shadow".
+   --vis    width of the visible strip in unscaled px (compact header width)
+   Right-side --x = visible left edge − clipL × s.
+   Only transform, clip-path and opacity animate → no layout, no text squeeze. */
+.carousel-card {
+  --x: -139px; --y: 24px; --s: 1; --clipL: -80px; --clipR: -80px; --vis: 401px;
+  transform: translate3d(var(--x), var(--y), 0) scale(var(--s));
+  transform-origin: 0 0;
+  clip-path: inset(-80px var(--clipR) -80px var(--clipL));
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.10),
+    0 26px 48px -26px rgb(0 0 0 / 0.50);
+  backface-visibility: hidden;
+  will-change: transform, clip-path;
+  transition:
+    transform 520ms var(--ease-in-out-strong),
+    clip-path 520ms var(--ease-in-out-strong),
+    opacity 300ms var(--ease-out-strong);
+}
+.carousel-card[data-pos="-2"] { --x: -437px;  --y: 118px; --s: 0.665; --clipR: 165px; --vis: 236px; z-index: 1; }
+.carousel-card[data-pos="-1"] { --x: -280px;  --y: 79px;  --s: 0.808; --clipR: 226px; --vis: 175px; z-index: 2; }
+.carousel-card[data-pos="0"]  { z-index: 3; }
+.carousel-card[data-pos="1"]  { --x: 79.4px;  --y: 79px;  --s: 0.808; --clipL: 226px; --vis: 175px; z-index: 2; }  /* visible 262 → 403 */
+.carousel-card[data-pos="2"]  { --x: 293.3px; --y: 118px; --s: 0.665; --clipL: 165px; --vis: 236px; z-index: 1; }  /* visible 403 → 560 */
+.carousel-card:not([data-pos="-2"], [data-pos="-1"], [data-pos="0"], [data-pos="1"], [data-pos="2"]) { opacity: 0; pointer-events: none; }
+.carousel-card:not([data-pos="0"]) { cursor: pointer; }
+
+/* card wrapping from one end to the other: jump, then fade in (no slide across the row) */
+.carousel-card.is-wrapping { transition: none; opacity: 0; }
+
+/* content cross-fade: hide the outgoing layer fast, reveal the incoming one late */
+/* compact header sits inside the visible strip: left part for left cards, right part for right cards */
+.carousel-card .card-compact {
+  left: max(var(--clipL), 0px); width: var(--vis); opacity: 1;
+  transition: opacity 220ms var(--ease-out-strong) 300ms, left 520ms var(--ease-in-out-strong), width 520ms var(--ease-in-out-strong);
+}
+.carousel-card[data-pos="0"] .card-compact { opacity: 0; transition: opacity 100ms linear, left 0s 100ms, width 0s 100ms; }
+.carousel-card .card-full { opacity: 0; visibility: hidden; transition: opacity 100ms linear, visibility 0s 100ms; }
+.carousel-card[data-pos="0"] .card-full { opacity: 1; visibility: visible; transition: opacity 240ms var(--ease-out-strong) 300ms, visibility 0s; }
+
+@media (max-width: 1023px) {
+  .carousel-card { --x: -170px; --y: 0px; --s: 0.848; }
+  .carousel-card:not([data-pos="0"]) { opacity: 0; pointer-events: none; }
+}
+
+/* ---------- Hero gear: one slow, steady turn every 12s (linear = constant machine speed) ---------- */
+.gear-spin { animation: gear-spin 12s linear infinite; transform-origin: 50% 50%; }
+@keyframes gear-spin { to { rotate: 360deg; } }
+
+/* ---------- Experience card placeholder ----------
+   Skeleton shimmer: a faint light band sweeps across the dark image frame every 2.8s (transform only). */
+.exp-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.05) 50%, transparent 70%);
+  translate: -100% 0;
+  animation: exp-shimmer 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes exp-shimmer { 60%, 100% { translate: 100% 0; } }
+/* side cards: a click brings the card to the centre — don't also fire its "Build with me" link */
+.carousel-card:not([data-pos="0"]) a { pointer-events: none; }
+
+/* ---------- Download pulse (while the credential preview is open) ----------
+   Two staggered rings grow out of the Download button. They have no colour of their own:
+   each ring is a thin band (mask) whose backdrop is displaced by the SVG filter #cred-warp
+   (CredentialPreview.astro), so the wave is only visible as a ripple bending what's behind it.
+   backdrop-filter: url() is Chromium-only; elsewhere only the button's soft breathing shows. */
+@property --wave-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+.cred-wave {
+  --wave-r: 0px;
+  position: absolute;
+  inset: calc(-1 * var(--wave-r));
+  height: calc(52px + 2 * var(--wave-r)); /* button height; the msg line below must not stretch the ring */
+  border-radius: calc(var(--wave-r) * 0.9);
+  padding: 14px; /* band thickness */
+  pointer-events: none;
+  opacity: 0;
+  backdrop-filter: url(#cred-warp);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+[data-pulse="true"] .cred-wave { animation: cred-wave 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+[data-pulse="true"] .cred-wave + .cred-wave { animation-delay: 1.4s; }
+@keyframes cred-wave {
+  0%   { --wave-r: 0px;  opacity: 0; }
+  10%  { opacity: 1; }
+  100% { --wave-r: 90px; opacity: 0; }
+}
+[data-pulse="true"] [data-cred-download-btn] { animation: cred-breathe 2.8s ease-in-out infinite; }
+@keyframes cred-breathe {
+  0%, 100% { scale: 1; }
+  8%       { scale: 1.012; }
+  30%      { scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  [data-pulse="true"] .cred-wave, [data-pulse="true"] [data-cred-download-btn], .gear-spin, .exp-skeleton::after { animation: none; }
+}

@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import Hero from '@/components/sections/Hero.astro';
+import MissionBand from '@/components/sections/MissionBand.astro';
+import Collection from '@/components/sections/Collection.astro';
+import FeatureStrip from '@/components/sections/FeatureStrip.astro';
+import ContactDialog from '@/components/contact/ContactDialog.astro';
+---
+<BaseLayout>
+  <Header />
+  <main>
+    <Hero />
+    <MissionBand />
+    <Collection />
+    <FeatureStrip />
+  </main>
+  <Footer />
+  <ContactDialog />
+</BaseLayout>
+
+<script>
+  import '@/scripts/main';
+</script>

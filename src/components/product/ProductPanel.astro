@@ -1,0 +1,41 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import ArrowButton from '@/components/ui/ArrowButton.astro';
+import CredentialSelect from './CredentialSelect.astro';
+import InfoSelect from './InfoSelect.astro';
+import CredentialPreview from './CredentialPreview.astro';
+import { featuredProduct as p, brand } from '@/data/site';
+---
+<aside id="personal-info" class="relative flex flex-col border-l border-line bg-paper px-[38px] pt-[52px] pb-10" aria-label={p.name}>
+  <Icon name="close" size={12} class="absolute right-4 top-4 text-ink/70" />
+
+  <p class="text-[13px] font-medium tracking-[0.08em] text-orange">{p.index}</p>
+  <h2 class="mt-[14px] text-[19px] font-semibold uppercase leading-none tracking-[0.07em]" data-content="panel.title">{p.name}</h2>
+  {p.price && <p class="mt-[18px] text-[14px] font-medium tracking-[0.04em]">{p.price}</p>}
+  <p class="mt-[30px] max-w-[230px] text-[13px] leading-[1.55] text-ink/75" data-content="panel.description">{p.description}</p>
+
+  <hr class="mt-[38px] border-line" />
+
+  <InfoSelect items={p.info} pending={p.infoPending} />
+
+  <p class="label mt-[30px] text-[10px] text-ink/70">{p.credentials.label}</p>
+  <div class="mt-3">
+    <CredentialSelect options={p.credentials.options} placeholder={p.credentials.placeholder} label={p.credentials.label} />
+  </div>
+
+  <div class="relative mt-6" data-cred-download data-pulse="false" data-owner={brand.fullName} data-need-choice={p.download.needChoice} data-not-ready={p.download.notReady}>
+    <!-- invisible shockwave rings: only seen through the warp they apply to what's behind (global.css "Download pulse") -->
+    <span class="cred-wave" aria-hidden="true"></span>
+    <span class="cred-wave" aria-hidden="true"></span>
+    <ArrowButton label={p.download.label} variant="solid" class="relative h-[52px] w-full" data-cred-download-btn />
+    <p class="label absolute inset-x-0 top-full mt-[5px] text-[10px] text-orange" role="status" aria-live="polite" data-cred-download-msg></p>
+  </div>
+
+  <p class="label mt-[22px] flex items-start gap-3 text-[10px] leading-[1.5] text-ink/70">
+    <Icon name="arrow-down" size={13} class="mt-px shrink-0" /> {p.download.hint}
+  </p>
+
+  <Icon name="expand" size={14} class="absolute bottom-6 right-5 text-ink/60" />
+
+  <CredentialPreview />
+</aside>

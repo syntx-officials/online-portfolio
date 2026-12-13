@@ -1,0 +1,28 @@
+---
+// Rectangular CTA: label left, orange arrow right. Variants match the reference buttons.
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+  href?: string;
+  variant?: 'outline' | 'outline-light' | 'solid' | 'accent';
+  class?: string;
+  type?: 'button' | 'submit';
+  [key: string]: unknown;
+}
+const { label, href, variant = 'outline', class: className = '', type = 'button', ...rest } = Astro.props;
+
+const styles = {
+  outline: 'border border-ink text-ink hover:bg-ink hover:text-paper',
+  'outline-light': 'border border-white/55 text-white hover:bg-white hover:text-ink',
+  solid: 'bg-ink text-white hover:bg-black',
+  accent: 'bg-orange text-white hover:brightness-110',
+}[variant];
+const arrow = variant === 'accent' ? 'text-white' : 'text-orange';
+const base = `group label inline-flex items-center justify-between gap-4 px-5 transition-[background-color,color,filter] duration-200 ease-(--ease-out-strong) active:scale-[0.99] ${styles} ${className}`;
+const Tag = href ? 'a' : 'button';
+---
+<Tag href={href} type={href ? undefined : type} class={base} {...rest}>
+  <span>{label}</span>
+  <Icon name="arrow-right" size={15} class={`${arrow} transition-transform duration-200 ease-(--ease-out-strong) group-hover:translate-x-0.5`} />
+</Tag>

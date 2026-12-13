@@ -1,0 +1,13 @@
+# Not uploaded to Vercel. Supabase keys are set as Vercel environment variables instead of .env.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+.astro
+.claude
+assets
+tools
+docs
+supabase
+CLAUDE.md

@@ -1,0 +1,46 @@
+---
+// Experience carousel card — placeholder state until real experience entries exist.
+// Left half: "No experience yet…" + an encouraging line + Build with me link.
+// Right half: dark image-frame skeleton (where a photo will go), with a slow shimmer.
+// Always laid out at a fixed 401×552 so nothing reflows while it moves;
+// slots are applied with transform + clip-path in global.css (see "Collection carousel slots").
+import Icon from '@/components/ui/Icon.astro';
+import { experienceEmpty as e, type Product } from '@/data/site';
+
+interface Props { product: Product; position: number; total: number }
+const { product: p, position, total } = Astro.props;
+---
+<article
+  class="carousel-card absolute left-1/2 top-0 grid h-[552px] w-[401px] grid-cols-2 gap-[14px] overflow-hidden bg-card p-[14px] text-white"
+  data-card
+  data-pos={position}
+  aria-roledescription="slide"
+  aria-label={`Experience ${Number(p.index)} of ${total}`}
+>
+  <!-- left: message -->
+  <div class="flex flex-col pt-[2px]">
+    <!-- card number, top-left corner (01, 02, 03…) -->
+    <span class="text-[15px] font-medium leading-none tracking-[0.08em] text-white/70 tabular-nums">{p.index}</span>
+    <p class="label mt-[22px] text-[11px] text-orange">{e.label}</p>
+    <p class="mt-[14px] text-balance text-[22px] font-light leading-[1.2] tracking-[0.005em]">{p.phrase}</p>
+    <a
+      href={e.cta.href}
+      class="label group mt-auto inline-flex w-fit items-center gap-3 pb-[4px] text-[10px] text-white/80 transition-colors duration-200 hover:text-orange"
+      data-contact-open
+      aria-haspopup="dialog"
+    >
+      {e.cta.label}
+      <Icon name="arrow-right" size={13} class="text-orange transition-transform duration-200 ease-out-strong group-hover:translate-x-0.5" />
+    </a>
+  </div>
+
+  <!-- right: image-frame skeleton -->
+  <div class="exp-skeleton relative grid place-items-center overflow-hidden border border-white/10 bg-white/[0.035]" role="img" aria-label={e.imageAlt}>
+    <Icon name="image" size={30} strokeWidth={1} class="text-white/20" />
+    <!-- corner ticks, echoing the hero photo's frame marks -->
+    <span class="absolute left-[8px] top-[8px] size-[10px] border-l border-t border-white/25" aria-hidden="true"></span>
+    <span class="absolute right-[8px] top-[8px] size-[10px] border-r border-t border-white/25" aria-hidden="true"></span>
+    <span class="absolute bottom-[8px] left-[8px] size-[10px] border-b border-l border-white/25" aria-hidden="true"></span>
+    <span class="absolute bottom-[8px] right-[8px] size-[10px] border-b border-r border-white/25" aria-hidden="true"></span>
+  </div>
+</article>

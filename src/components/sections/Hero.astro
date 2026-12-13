@@ -1,0 +1,80 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import Photo from '@/components/ui/Photo.astro';
+import ArrowButton from '@/components/ui/ArrowButton.astro';
+import ProductPanel from '@/components/product/ProductPanel.astro';
+import { hero } from '@/data/site';
+---
+<section
+  id="about"
+  class="grid bg-paper xl:min-h-[860px] xl:grid-cols-[32px_minmax(0,497fr)_minmax(0,532fr)_379px] max-xl:grid-cols-1"
+  aria-label="Introduction"
+>
+  <!-- left rail -->
+  <div class="relative hidden border-r border-line xl:block" aria-hidden="true">
+    <Icon name="close" size={12} class="absolute left-1/2 top-4 -translate-x-1/2 text-ink/70" />
+    <span class="vtext label absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] tracking-[0.2em] text-ink/80">{hero.railCode}</span>
+  </div>
+
+  <!-- copy column -->
+  <div class="relative flex flex-col px-[34px] pt-[84px] pb-14 max-xl:pt-14">
+    <!-- orange registration mark -->
+    <div class="pointer-events-none absolute right-[34px] top-[38px] hidden h-[66px] w-[46px] xl:block" aria-hidden="true">
+      <span class="absolute right-0 top-[10px] h-px w-[46px] bg-orange"></span>
+      <span class="absolute right-[10px] top-0 h-[66px] w-px bg-orange"></span>
+      <Icon name="crosshair" size={18} strokeWidth={1} class="absolute -right-[-1px] top-[1px] text-orange" />
+    </div>
+
+    <!-- data-content="key": text is replaced live from Supabase `content` (src/scripts/live-content.ts) -->
+    <p class="label text-[11px] leading-[1.9]" data-content="hero.tagline" data-line-class="block">{hero.tagline.map((l) => <span class="block">{l}</span>)}</p>
+
+    <!-- font scales with the column (container query) so the longest line, "MECHANICAL" (~5.9em), always fits; max 76px as in the reference -->
+    <h1 class="@container mt-[80px] font-medium uppercase leading-[0.95] tracking-[-0.005em] max-xl:mt-12">
+      <span class="block text-[length:clamp(34px,100cqw/6,76px)]">
+        <span class="contents" data-content="hero.name" data-line-class="block whitespace-nowrap">
+          {hero.headline.dark.map((l) => <span class="block whitespace-nowrap">{l}</span>)}
+        </span>
+        <span class="contents" data-content="hero.title" data-line-class="block whitespace-nowrap text-orange">
+          {hero.headline.accent.map((l) => <span class="block whitespace-nowrap text-orange">{l}</span>)}
+        </span>
+      </span>
+    </h1>
+
+    <div class="mt-[42px] flex items-center gap-[30px] pl-[4px]">
+      <!-- spinning gear (was a target icon); spin defined in global.css .gear-spin -->
+      <Icon name="gear" size={58} strokeWidth={0.9} class="gear-spin text-ink/80" />
+      <p class="text-[13px] leading-[1.6] text-ink/80" data-content="hero.blurb" data-line-break>
+        {hero.blurb.map((l, i) => <>{l}{i < hero.blurb.length - 1 && <br />}</>)}
+      </p>
+    </div>
+
+    <ArrowButton href={hero.cta.href} label={hero.cta.label} class="mt-[66px] h-[58px] w-full max-w-[372px]" data-contact-open aria-haspopup="dialog" />
+
+    <a href="#experience" class="label group mt-[52px] inline-flex w-fit items-center gap-3 text-[10px] text-ink/80">
+      {hero.scroll}
+      <Icon name="arrow-down" size={13} class="transition-transform duration-200 ease-out-strong group-hover:translate-y-0.5" />
+    </a>
+  </div>
+
+  <!-- lookbook photo (blank for now) -->
+  <Photo
+    name="hero-lookbook"
+    tone="mid"
+    src={hero.photo.src}
+    alt={hero.photo.alt}
+    width={hero.photo.width}
+    height={hero.photo.height}
+    position={hero.photo.position}
+    priority
+    class="max-xl:aspect-[4/5]"
+  >
+    <!-- overlays get a soft shadow so they stay legible on bright photos -->
+    <Icon name="plus" size={26} strokeWidth={1.25} class="absolute left-[54px] top-[104px] text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.55)]" />
+    <a href="#" class="vtext label absolute bottom-[160px] right-[16px] flex items-center gap-3 text-[10px] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">
+      <span data-content="hero.photo_label">{hero.lookbook}</span> <Icon name="arrow-left" size={13} class="-rotate-90 drop-shadow-[0_1px_3px_rgb(0_0_0/0.55)]" />
+    </a>
+    <Icon name="close" size={12} class="absolute bottom-[18px] right-[18px] text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.55)]" />
+  </Photo>
+
+  <ProductPanel />
+</section>

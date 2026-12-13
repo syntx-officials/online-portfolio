@@ -1,0 +1,67 @@
+---
+// Footer: name + role, Explore / Services / Contact columns, "Got a machine down?" call-to-action.
+// Copy lives in `footer` (src/data/site.ts). Links with contact:true open the Build with me form.
+import Wordmark from '@/components/ui/Wordmark.astro';
+import ArrowButton from '@/components/ui/ArrowButton.astro';
+import { brand, footer, type FooterLink } from '@/data/site';
+
+const linkAttrs = (l: FooterLink) =>
+  l.external
+    ? { target: '_blank', rel: 'noopener noreferrer' }
+    : l.contact
+      ? { 'data-contact-open': '', 'aria-haspopup': 'dialog' }
+      : {};
+---
+<footer class="grid grid-cols-2 bg-ink text-white md:grid-cols-3 xl:h-[272px] xl:grid-cols-[309px_215px_236px_262px_minmax(0,1fr)]">
+  <div class="flex flex-col px-[46px] pt-[58px] pb-10 max-xl:col-span-full">
+    <Wordmark class="text-[26px]" />
+    <p class="label mt-auto text-[10px] leading-[1.7] text-white/70 max-xl:mt-8">
+      © {brand.year} {brand.fullName}<br />{footer.role}
+    </p>
+  </div>
+
+  {footer.columns.map((c) => (
+    <nav class="border-l border-white/15 px-[36px] pt-[46px] pb-10" aria-label={c.title}>
+      <h2 class="label text-[11px]">{c.title}</h2>
+      <ul class="mt-[26px] space-y-[14px] text-[13px] text-white/75" data-content={c.title === 'Services' ? 'footer.services' : undefined} data-line-tag="li">
+        {c.links.map((l) => (
+          <li>
+            {l.href ? (
+              <a href={l.href} class="transition-colors duration-200 hover:text-orange" {...linkAttrs(l)}>
+                {l.label}{l.external && <span class="sr-only"> (opens in a new tab)</span>}
+              </a>
+            ) : (
+              <span>{l.label}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  ))}
+
+  <div class="border-l border-white/15 px-[36px] pt-[46px] pb-10 max-xl:col-span-full max-xl:border-l-0">
+    <h2 class="label text-[11px]" data-content="footer.cta_title">{footer.cta.title}</h2>
+    <p class="mt-[18px] text-[13px] leading-[1.55] text-white/75" data-content="footer.cta_text" data-line-class="block">
+      {footer.cta.text.map((l) => <span class="block">{l}</span>)}
+    </p>
+    <ArrowButton
+      href="#build-with-me"
+      label={footer.cta.button}
+      variant="outline-light"
+      class="mt-[22px] h-[44px] w-full max-w-[340px] text-[10px]"
+      data-contact-open
+      aria-haspopup="dialog"
+    />
+    <ul class="mt-[22px] flex gap-[30px]">
+      {footer.socials.map((s) => (
+        <li>
+          <a href={s.href} class="label text-[10px] text-white/80 transition-colors duration-200 hover:text-orange" {...linkAttrs(s)}>
+            {s.label}{s.external && <span class="sr-only"> (opens in a new tab)</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <!-- owner's admin page (login required; see src/pages/admin.astro) -->
+    <a href="/admin" class="label mt-[14px] inline-block text-[10px] text-white/45 transition-colors duration-200 hover:text-orange">Admin</a>
+  </div>
+</footer>

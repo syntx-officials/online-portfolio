@@ -1,0 +1,33 @@
+---
+// Photo slot. Blank (flat tone) until `src` is given; images live in public/images/.
+// `position` = CSS object-position (focal point). `priority` for above-the-fold images.
+interface Props {
+  name: string;
+  src?: string;
+  alt?: string;
+  tone?: 'light' | 'dark' | 'mid';
+  position?: string;
+  priority?: boolean;
+  width?: number;
+  height?: number;
+  class?: string;
+}
+const { name, src, alt = '', tone = 'light', position = 'center', priority = false, width, height, class: className = '' } = Astro.props;
+const bg = { light: 'bg-ph-light', mid: 'bg-[#a9a9a5]', dark: 'bg-ph-dark' }[tone];
+---
+<div class={`relative overflow-hidden ${bg} ${className}`} data-photo={name}>
+  {src && (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      class="absolute inset-0 h-full w-full object-cover"
+      style={`object-position:${position}`}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding="async"
+    />
+  )}
+  <slot />
+</div>

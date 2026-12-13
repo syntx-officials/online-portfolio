@@ -1,0 +1,50 @@
+---
+// Labelled input/textarea in the site's style (hairline box, tracked micro label).
+// Error text lives in #<id>-error and is shown by the form script (aria-invalid + aria-describedby).
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'textarea';
+  autocomplete?: string;
+  placeholder?: string;
+  required?: boolean;
+  optional?: string; // e.g. "Optional" shown after the label
+  minlength?: number;
+  class?: string;
+}
+const { id, name, label, type = 'text', autocomplete, placeholder, required = false, optional, minlength, class: className = '' } = Astro.props;
+const box =
+  'w-full border border-ink/80 bg-white/50 px-4 text-[14px] text-ink placeholder:text-ink/40 transition-[border-color,background-color] duration-150 hover:bg-white/80 focus:border-ink focus:bg-white focus:outline-2 focus:outline-offset-0 focus:outline-orange aria-invalid:border-orange';
+---
+<div class={`flex flex-col ${className}`}>
+  <label for={id} class="label flex items-baseline justify-between gap-3 text-[10px] text-ink/70">
+    <span>{label}</span>
+    {optional && <span class="text-ink/45">{optional}</span>}
+  </label>
+  {type === 'textarea' ? (
+    <textarea
+      id={id}
+      name={name}
+      rows="5"
+      required={required}
+      minlength={minlength}
+      placeholder={placeholder}
+      aria-describedby={`${id}-error`}
+      class={`${box} mt-2 min-h-[132px] resize-y py-3 leading-[1.5]`}
+    ></textarea>
+  ) : (
+    <input
+      id={id}
+      name={name}
+      type={type}
+      autocomplete={autocomplete}
+      required={required}
+      placeholder={placeholder}
+      spellcheck={type === 'email' ? 'false' : undefined}
+      aria-describedby={`${id}-error`}
+      class={`${box} mt-2 h-[46px]`}
+    />
+  )}
+  <p id={`${id}-error`} class="label mt-2 min-h-[11px] text-[10px] text-orange" data-error></p>
+</div>

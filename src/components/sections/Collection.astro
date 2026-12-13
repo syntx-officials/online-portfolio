@@ -1,0 +1,73 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { collection, products, experienceEmpty } from '@/data/site';
+---
+<section id="experience" class="relative overflow-hidden bg-bone" aria-label={collection.title}>
+  <div class="relative mx-auto h-[600px] max-w-[1440px] max-lg:h-auto max-lg:pb-12">
+    <!-- intro column -->
+    <div class="absolute left-[46px] top-[78px] flex h-[460px] w-[240px] flex-col max-lg:static max-lg:h-auto max-lg:w-auto max-lg:px-6 max-lg:pt-14">
+      <h2 class="flex items-center gap-4 text-[15px] font-semibold uppercase tracking-[0.14em]">
+        {collection.title}
+        <Icon name="plus" size={13} strokeWidth={1.75} class="text-orange" />
+      </h2>
+      <!-- "View all" link removed (user request); blurb margin grown by the link's space (30 + 13px) so it stays put -->
+      <p class="mt-[127px] max-w-[210px] text-balance text-[14px] leading-[1.6] text-ink/80 max-lg:mt-6" data-content="experience.blurb">{collection.blurb}</p>
+    </div>
+
+    <!-- carousel stage -->
+    <div
+      class="carousel-stage absolute inset-y-0 left-0 right-0 max-lg:relative max-lg:mt-10 max-lg:h-[560px]"
+      data-carousel
+      data-active={collection.startIndex}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Experience carousel"
+      tabindex="0"
+    >
+      {products.map((p, i) => <ProductCard product={p} position={i - collection.startIndex} total={products.length} />)}
+    </div>
+
+    <!-- card for a real experience entry (from Supabase `experiences_view`); cloned by src/scripts/live-content.ts.
+         Same 401×552 box as the placeholder cards so the carousel slots don't change. -->
+    <template data-exp-template>
+      <article
+        class="carousel-card absolute left-1/2 top-0 grid h-[552px] w-[401px] grid-cols-2 gap-[14px] overflow-hidden bg-card p-[14px] text-white"
+        data-card
+        aria-roledescription="slide"
+      >
+        <div class="flex min-w-0 flex-col pt-[2px]">
+          <span class="text-[15px] font-medium leading-none tracking-[0.08em] text-white/70 tabular-nums" data-f="index"></span>
+          <p class="label mt-[22px] text-[10px] leading-[1.5] text-orange" data-f="period"></p>
+          <h3 class="mt-[12px] text-balance text-[22px] font-light leading-[1.2] tracking-[0.005em] [overflow-wrap:anywhere]" data-f="title"></h3>
+          <p class="label mt-[12px] text-[10px] leading-[1.6] text-white/70" data-f="where"></p>
+          <p class="label mt-[6px] text-[10px] text-white/45" data-f="duration"></p>
+          <p class="mt-[16px] line-clamp-[9] whitespace-pre-line text-[12px] leading-[1.6] text-white/70" data-f="description"></p>
+          <a
+            href="#build-with-me"
+            class="label group mt-auto inline-flex w-fit items-center gap-3 pt-3 pb-[4px] text-[10px] text-white/80 transition-colors duration-200 hover:text-orange"
+            data-contact-open
+            aria-haspopup="dialog"
+          >
+            {experienceEmpty.cta.label}
+            <Icon name="arrow-right" size={13} class="text-orange transition-transform duration-200 ease-out-strong group-hover:translate-x-0.5" />
+          </a>
+        </div>
+        <div class="exp-skeleton relative grid place-items-center overflow-hidden border border-white/10 bg-white/[0.035]" data-f="frame">
+          <Icon name="image" size={30} strokeWidth={1} class="text-white/20" />
+          <img alt="" class="absolute inset-0 hidden size-full object-cover" loading="lazy" decoding="async" data-f="photo" />
+        </div>
+      </article>
+    </template>
+
+    <!-- controls -->
+    <div class="absolute right-[24px] top-[264px] flex flex-col gap-[8px] max-lg:top-auto max-lg:bottom-4">
+      <button type="button" class="grid size-[36px] place-items-center bg-orange text-white transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95" aria-label="Previous experience" data-carousel-prev>
+        <Icon name="arrow-left" size={15} strokeWidth={1.5} />
+      </button>
+      <button type="button" class="grid size-[36px] place-items-center bg-orange text-white transition-[filter,transform] duration-150 hover:brightness-110 active:scale-95" aria-label="Next experience" data-carousel-next>
+        <Icon name="arrow-right" size={15} strokeWidth={1.5} />
+      </button>
+    </div>
+  </div>
+</section>

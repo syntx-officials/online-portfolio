@@ -1,0 +1,347 @@
+---
+// Owner's admin page (/admin). Sign in with the Supabase Auth account listed in `public.admins`.
+// Everything here reads/writes Supabase directly from the browser; the database's Row Level Security
+// (supabase/schema.sql) is what actually protects the data — this page only hides the UI.
+// Behaviour: src/scripts/admin/*.ts
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Wordmark from '@/components/ui/Wordmark.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+// Editable site texts, grouped as they appear on the page. multi = one line per row.
+const textGroups = [
+  { title: 'Landing page', fields: [
+    { key: 'hero.tagline', label: 'Small top line', multi: true },
+    { key: 'hero.name', label: 'Name (black)' },
+    { key: 'hero.title', label: 'Title (orange, one word per line)', multi: true },
+    { key: 'hero.blurb', label: 'Text beside the gear', multi: true },
+    { key: 'hero.photo_label', label: 'Label on the photo' },
+    { key: 'hero.photo_alt', label: 'Photo description (for screen readers)' },
+  ] },
+  { title: 'Personal information panel', fields: [
+    { key: 'panel.title', label: 'Heading' },
+    { key: 'panel.description', label: 'Description', multi: true },
+  ] },
+  { title: 'Experience & Education', fields: [
+    { key: 'experience.blurb', label: 'Experience intro', multi: true },
+    { key: 'education.lines', label: 'Education intro', multi: true },
+    { key: 'education.reserved', label: 'Reserved spot text', multi: true },
+  ] },
+  { title: 'Footer', fields: [
+    { key: 'footer.cta_title', label: 'Call-to-action heading' },
+    { key: 'footer.cta_text', label: 'Call-to-action text', multi: true },
+    { key: 'footer.services', label: 'Services (one per line)', multi: true },
+  ] },
+];
+
+const tabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'texts', label: 'Texts & photo' },
+  { id: 'info', label: 'Personal info' },
+  { id: 'credentials', label: 'Credentials' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'education', label: 'Education' },
+  { id: 'messages', label: 'Messages' },
+];
+
+const input = 'w-full border border-ink/25 bg-white/70 px-3 py-2.5 text-[13px] leading-[1.5] transition-colors duration-150 focus:border-ink focus:outline-none';
+const btn = 'label inline-flex h-[40px] items-center justify-center gap-3 px-5 text-[10px] transition-[background-color,color,opacity] duration-200 disabled:cursor-wait disabled:opacity-50';
+const solid = `${btn} bg-ink text-white hover:bg-black`;
+const outline = `${btn} border border-ink/80 hover:bg-ink hover:text-white`;
+const h2 = 'text-[19px] font-semibold uppercase leading-none tracking-[0.07em]';
+const card = 'border border-line bg-white/40 p-6 max-sm:p-4';
+const fieldLabel = 'label mb-2 block text-[10px] text-ink/70';
+---
+<BaseLayout title="Admin — Ian Asser C." noindex>
+  <!-- read the reset link's marker before the Supabase client consumes (and clears) the URL hash -->
+  <script is:inline>window.__adminRecovery = /type=recovery/.test(location.hash) ? 'recovery' : /error_code=/.test(location.hash) ? decodeURIComponent((location.hash.match(/error_description=([^&]*)/) || [])[1] || 'link-error').replace(/\+/g, ' ') : '';</script>
+  <div class="min-h-dvh bg-paper text-ink" data-admin data-state="loading">
+
+    <!-- ===== states before the app: loading / not connected / sign in ===== -->
+    <div class="grid min-h-dvh place-items-center px-5 py-16 [[data-state=app]_&]:hidden">
+      <div class="w-full max-w-[400px]">
+        <a href="/" class="inline-block"><Wordmark class="text-[22px]" /></a>
+        <p class="label mt-3 text-[10px] text-orange">Admin</p>
+
+        <p class="label mt-10 hidden text-[10px] text-ink/50 [[data-state=loading]_&]:block">Loading…</p>
+
+        <div class="mt-10 hidden border border-orange/60 bg-white/50 p-5 text-[13px] leading-[1.6] [[data-state=offline]_&]:block">
+          <p class="font-medium">Supabase isn’t connected yet.</p>
+          <p class="mt-2 text-ink/75">Add <code>PUBLIC_SUPABASE_URL</code> and <code>PUBLIC_SUPABASE_ANON_KEY</code> to a <code>.env</code> file, then restart the site. Steps: <code>docs/SUPABASE_SETUP.md</code>.</p>
+        </div>
+
+        <form class="mt-10 hidden flex-col gap-4 [[data-state=login]_&]:flex" data-login novalidate>
+          <h1 class={h2}>Sign in</h1>
+          <label class="mt-2 block">
+            <span class={fieldLabel}>Username</span>
+            <input class={input} type="text" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          </label>
+          <label class="block">
+            <span class={fieldLabel}>Password</span>
+            <input class={input} type="password" name="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class={`${solid} mt-2 h-[48px] justify-between`}>
+            <span>Sign in</span><Icon name="arrow-right" size={15} class="text-orange" />
+          </button>
+          <p class="min-h-[1.5em] text-[12px] text-orange" role="alert" data-login-error></p>
+          <div class="flex items-center justify-between gap-4">
+            <a href="/" class="label w-fit text-[10px] text-ink/60 hover:text-orange">← Back to site</a>
+            <button type="button" class="label text-[10px] text-ink/60 underline decoration-ink/25 underline-offset-4 hover:text-orange" data-forgot>Forgot password?</button>
+          </div>
+        </form>
+
+        <!-- forgot password: emails a reset link to the account's email (casipitianasser29@gmail.com) -->
+        <form class="mt-10 hidden flex-col gap-4 [[data-state=forgot]_&]:flex" data-forgot-form novalidate>
+          <h1 class={h2}>Forgot password</h1>
+          <p class="text-[13px] leading-[1.6] text-ink/70" data-forgot-intro>Enter your username. A link to set a new password will be emailed to the Gmail address on your account.</p>
+          <label class="mt-2 block">
+            <span class={fieldLabel}>Username</span>
+            <input class={input} type="text" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+          </label>
+          <button type="submit" class={`${solid} mt-2 h-[48px] justify-between`}>
+            <span>Email me a reset link</span><Icon name="arrow-right" size={15} class="text-orange" />
+          </button>
+          <p class="min-h-[1.5em] text-[12px] leading-[1.5]" role="status" data-forgot-msg></p>
+          <button type="button" class="label w-fit text-[10px] text-ink/60 hover:text-orange" data-back-login>← Back to sign in</button>
+        </form>
+
+        <!-- arrived from the emailed link: choose a new password -->
+        <form class="mt-10 hidden flex-col gap-4 [[data-state=reset]_&]:flex" data-reset-form novalidate>
+          <h1 class={h2}>Set a new password</h1>
+          <label class="mt-2 block">
+            <span class={fieldLabel}>New password</span>
+            <input class={input} type="password" name="password" autocomplete="new-password" minlength="8" required />
+          </label>
+          <label class="block">
+            <span class={fieldLabel}>Type it again</span>
+            <input class={input} type="password" name="confirm" autocomplete="new-password" minlength="8" required />
+          </label>
+          <p class="text-[12px] text-ink/55">At least 8 characters. A longer phrase is safer than symbols.</p>
+          <button type="submit" class={`${solid} mt-2 h-[48px] justify-between`}>
+            <span>Save new password</span><Icon name="arrow-right" size={15} class="text-orange" />
+          </button>
+          <p class="min-h-[1.5em] text-[12px] text-orange" role="alert" data-reset-error></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== the app ===== -->
+    <div class="hidden min-h-dvh [[data-state=app]_&]:grid lg:grid-cols-[232px_minmax(0,1fr)]">
+      <!-- sidebar -->
+      <aside class="border-line bg-ink text-white lg:sticky lg:top-0 lg:h-dvh lg:border-r">
+        <div class="flex h-[64px] items-center justify-between px-6">
+          <a href="/" class="text-[17px] font-semibold uppercase tracking-[0.12em]">Ian Asser</a>
+          <span class="label text-[9px] text-orange">Admin</span>
+        </div>
+        <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:pb-0" aria-label="Admin sections">
+          {tabs.map((t, i) => (
+            <button
+              type="button"
+              class="label flex h-[40px] shrink-0 items-center justify-between gap-3 px-3 text-left text-[10px] text-white/65 transition-colors duration-150 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-white"
+              data-tab={t.id}
+              aria-current={i === 0 ? 'page' : undefined}
+            >
+              {t.label}
+              {t.id === 'messages' && <span class="hidden min-w-[18px] bg-orange px-1 text-center text-[9px] leading-[16px] text-white" data-unread></span>}
+            </button>
+          ))}
+        </nav>
+        <div class="flex gap-2 px-6 pb-5 lg:absolute lg:bottom-0 lg:flex-col lg:gap-3 lg:pb-6 max-lg:hidden">
+          <p class="truncate text-[11px] text-white/45" data-admin-email></p>
+          <a href="/" target="_blank" class="label text-[10px] text-white/70 hover:text-orange">View site ↗</a>
+          <button type="button" class="label w-fit text-[10px] text-white/70 hover:text-orange" data-signout>Sign out</button>
+        </div>
+      </aside>
+
+      <main class="min-w-0 px-10 py-10 max-lg:px-5 max-lg:py-7">
+        <div class="mb-6 flex justify-end gap-6 lg:hidden">
+          <a href="/" target="_blank" class="label text-[10px] text-ink/70">View site ↗</a>
+          <button type="button" class="label text-[10px] text-ink/70" data-signout>Sign out</button>
+        </div>
+
+        <!-- Overview -->
+        <section data-panel="overview" class="max-w-[960px]">
+          <h1 class={h2}>Overview</h1>
+          <p class="mt-3 text-[13px] text-ink/70">Changes you save here show on the live site straight away. No rebuild needed.</p>
+          <dl class="mt-8 grid grid-cols-2 border-l border-t border-line md:grid-cols-4" data-stats>
+            {[['unread_messages', 'Unread messages'], ['published_experiences', 'Experience shown'], ['total_label', 'Time on the job'], ['credential_files', 'Credential files']].map(([k, l]) => (
+              <div class="border-b border-r border-line bg-white/40 p-5">
+                <dt class="label text-[10px] text-ink/60">{l}</dt>
+                <dd class="mt-4 text-[30px] font-light leading-none tabular-nums" data-stat={k}>–</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <!-- Texts & photo -->
+        <section data-panel="texts" hidden class="max-w-[960px]">
+          <h1 class={h2}>Texts & photo</h1>
+          <div class={`${card} mt-8`}>
+            <h2 class="label text-[11px]">Landing page photo</h2>
+            <div class="mt-5 flex flex-wrap items-end gap-6">
+              <img src="/images/hero-portrait-barstool.jpg" alt="Current landing page photo" class="h-[200px] w-[160px] border border-line bg-ph-light object-cover" data-hero-preview />
+              <div class="flex flex-col gap-3">
+                <label class={`${outline} cursor-pointer`}>
+                  Upload new photo
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="sr-only" data-hero-upload />
+                </label>
+                <button type="button" class="label w-fit text-[10px] text-ink/60 hover:text-orange" data-hero-reset>Use the original photo</button>
+                <p class="text-[12px] text-ink/55">JPG, PNG, WebP or AVIF · up to 10 MB · portrait works best</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="mt-6 flex flex-col gap-6" data-texts-form>
+            {textGroups.map((g) => (
+              <fieldset class={card}>
+                <legend class="label px-2 text-[11px]">{g.title}</legend>
+                <div class="grid gap-5 md:grid-cols-2">
+                  {g.fields.map((f) => (
+                    <label class={f.multi ? 'block' : 'block'}>
+                      <span class={fieldLabel}>{f.label}</span>
+                      {f.multi
+                        ? <textarea class={`${input} min-h-[92px] resize-y`} name={f.key} rows="3"></textarea>
+                        : <input class={input} name={f.key} />}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+            <div class="sticky bottom-0 -mx-1 flex justify-end bg-paper/90 px-1 py-4 backdrop-blur">
+              <button type="submit" class={solid}>Save texts</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Personal info -->
+        <section data-panel="info" hidden class="max-w-[960px]">
+          <h1 class={h2}>Personal info</h1>
+          <p class="mt-3 text-[13px] text-ink/70">The items in the picker on the landing page. Leave “Shown text” empty to show “Coming soon”.</p>
+          <div class="mt-8 flex flex-col gap-3" data-info-rows></div>
+          <div class="mt-5 flex flex-wrap justify-between gap-3">
+            <button type="button" class={outline} data-info-add>+ Add item</button>
+            <button type="button" class={solid} data-info-save>Save personal info</button>
+          </div>
+        </section>
+
+        <!-- Credentials -->
+        <section data-panel="credentials" hidden class="max-w-[960px]">
+          <h1 class={h2}>Credentials</h1>
+          <p class="mt-3 text-[13px] text-ink/70">What visitors see in the preview and get when they press Download.</p>
+
+          <div class="mt-8 flex flex-col gap-6">
+            <!-- CV -->
+            <div class={card} data-cred="cv">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <h2 class="label text-[11px]">CV <span class="ml-2 text-ink/45">PDF only · 1 file · up to 15 MB</span></h2>
+                <label class="label flex cursor-pointer items-center gap-2 text-[10px]"><input type="checkbox" class="accent-orange" data-cred-published /> Visible to visitors</label>
+              </div>
+              <div class="mt-5 flex flex-col gap-3" data-cred-files></div>
+              <label class={`${outline} mt-5 cursor-pointer`}>
+                <span data-cred-upload-label>Upload PDF</span>
+                <input type="file" accept="application/pdf,.pdf" class="sr-only" data-cred-upload />
+              </label>
+            </div>
+
+            <!-- Government ID -->
+            <div class={card} data-cred="id">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <h2 class="label text-[11px]">Government ID <span class="ml-2 text-ink/45">Photos · any image format · up to 15 MB each</span></h2>
+                <label class="label flex cursor-pointer items-center gap-2 text-[10px]"><input type="checkbox" class="accent-orange" data-cred-published /> Visible to visitors</label>
+              </div>
+              <p class="mt-3 text-[12px] leading-[1.5] text-ink/55">Tip: an ID is sensitive. Keep it hidden unless you really want anyone with the link to see it.</p>
+              <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" data-cred-files></div>
+              <label class={`${outline} mt-5 cursor-pointer`}>
+                Add photos
+                <input type="file" accept="image/*" multiple class="sr-only" data-cred-upload />
+              </label>
+            </div>
+
+            <!-- Biography -->
+            <div class={card} data-cred="bio">
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <h2 class="label text-[11px]">Biography <span class="ml-2 text-ink/45">Written here</span></h2>
+                <label class="label flex cursor-pointer items-center gap-2 text-[10px]"><input type="checkbox" class="accent-orange" data-cred-published /> Visible to visitors</label>
+              </div>
+              <textarea class={`${input} mt-5 min-h-[280px] resize-y`} maxlength="20000" placeholder="Write your biography here. Blank lines start a new paragraph." data-bio></textarea>
+              <div class="mt-3 flex items-center justify-between gap-4">
+                <p class="text-[12px] tabular-nums text-ink/55" data-bio-count></p>
+                <button type="button" class={solid} data-bio-save>Save biography</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Experience -->
+        <section data-panel="experience" hidden class="max-w-[960px]">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 class={h2}>Experience</h1>
+              <p class="mt-3 text-[13px] text-ink/70">Each entry becomes a card in the carousel, in this order. With none shown, the “No experience yet…” cards stay.</p>
+            </div>
+            <button type="button" class={solid} data-exp-new>+ Add experience</button>
+          </div>
+          <ol class="mt-8 flex flex-col gap-3" data-exp-list></ol>
+
+          <!-- editor -->
+          <form class={`${card} mt-8 hidden flex-col gap-5 [&.is-open]:flex`} data-exp-form novalidate>
+            <h2 class="label text-[11px]" data-exp-form-title>New experience</h2>
+            <div class="grid gap-5 md:grid-cols-2">
+              <label class="block md:col-span-2"><span class={fieldLabel}>Job title *</span><input class={input} name="title" maxlength="120" required /></label>
+              <label class="block"><span class={fieldLabel}>Company</span><input class={input} name="company" maxlength="120" /></label>
+              <label class="block"><span class={fieldLabel}>Location</span><input class={input} name="location" maxlength="120" /></label>
+              <label class="block"><span class={fieldLabel}>Started</span><input class={input} type="month" name="start" /></label>
+              <div>
+                <label class="block"><span class={fieldLabel}>Ended</span><input class={input} type="month" name="end" /></label>
+                <label class="label mt-3 flex cursor-pointer items-center gap-2 text-[10px]"><input type="checkbox" class="accent-orange" name="current" /> I still work here</label>
+              </div>
+              <label class="block md:col-span-2">
+                <span class={fieldLabel}>Details (what you did, machines, results)</span>
+                <textarea class={`${input} min-h-[150px] resize-y`} name="description" maxlength="4000"></textarea>
+                <span class="mt-1 block text-right text-[11px] tabular-nums text-ink/50" data-exp-count></span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-end gap-5">
+              <div class="grid h-[150px] w-[120px] place-items-center overflow-hidden border border-line bg-card">
+                <img alt="" class="hidden size-full object-cover" data-exp-photo-preview />
+                <Icon name="image" size={24} strokeWidth={1} class="text-white/25" />
+              </div>
+              <div class="flex flex-col gap-3">
+                <label class={`${outline} cursor-pointer`}>Choose photo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" class="sr-only" name="photo" /></label>
+                <button type="button" class="label w-fit text-[10px] text-ink/60 hover:text-orange" data-exp-photo-remove>Remove photo</button>
+              </div>
+            </div>
+            <label class="label flex cursor-pointer items-center gap-2 text-[10px]"><input type="checkbox" class="accent-orange" name="published" checked /> Show on the site</label>
+            <p class="min-h-[1.2em] text-[12px] text-orange" role="alert" data-exp-error></p>
+            <div class="flex flex-wrap justify-end gap-3">
+              <button type="button" class={outline} data-exp-cancel>Cancel</button>
+              <button type="submit" class={solid}>Save experience</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Education -->
+        <section data-panel="education" hidden class="max-w-[960px]">
+          <h1 class={h2}>Education</h1>
+          <p class="mt-3 text-[13px] text-ink/70">The three schools in the dark Education band. Add a link to make the school name clickable.</p>
+          <div class="mt-8 flex flex-col gap-3" data-edu-rows></div>
+          <div class="mt-5 flex justify-end"><button type="button" class={solid} data-edu-save>Save education</button></div>
+        </section>
+
+        <!-- Messages -->
+        <section data-panel="messages" hidden class="max-w-[960px]">
+          <h1 class={h2}>Messages</h1>
+          <p class="mt-3 text-[13px] text-ink/70">Sent through “Build with me” on the site.</p>
+          <ul class="mt-8 flex flex-col gap-3" data-msg-list></ul>
+        </section>
+      </main>
+    </div>
+
+    <!-- save / error notices -->
+    <p class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-2 bg-ink px-5 py-3 text-[12px] text-white opacity-0 shadow-lg transition-[opacity,translate] duration-200 data-[show=true]:translate-y-0 data-[show=true]:opacity-100 data-[tone=error]:bg-orange" role="status" aria-live="polite" data-toast></p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initAdmin } from '@/scripts/admin/admin';
+  initAdmin(document.querySelector<HTMLElement>('[data-admin]')!);
+</script>

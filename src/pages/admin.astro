@@ -125,14 +125,15 @@ const fieldLabel = 'label mb-2 block text-[10px] text-ink/70';
     </div>
 
     <!-- ===== the app ===== -->
-    <div class="hidden min-h-dvh [[data-state=app]_&]:grid lg:grid-cols-[232px_minmax(0,1fr)]">
+    <!-- phone: menu is a sticky strip at the top that scrolls sideways; desktop: sidebar -->
+    <div class="hidden min-h-dvh content-start [[data-state=app]_&]:grid lg:grid-cols-[232px_minmax(0,1fr)]">
       <!-- sidebar -->
-      <aside class="border-line bg-ink text-white lg:sticky lg:top-0 lg:h-dvh lg:border-r">
-        <div class="flex h-[64px] items-center justify-between px-6">
+      <aside class="min-w-0 border-line bg-ink text-white max-lg:sticky max-lg:top-0 max-lg:z-40 lg:sticky lg:top-0 lg:h-dvh lg:border-r">
+        <div class="flex h-[64px] items-center justify-between px-6 max-lg:h-[52px] max-lg:px-5">
           <a href="/" class="text-[17px] font-semibold uppercase tracking-[0.12em]">Ian Asser</a>
           <span class="label text-[9px] text-orange">Admin</span>
         </div>
-        <nav class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:pb-0" aria-label="Admin sections">
+        <nav class="flex gap-1 overflow-x-auto px-3 pb-3 [scrollbar-width:none] lg:flex-col lg:pb-0" aria-label="Admin sections">
           {tabs.map((t, i) => (
             <button
               type="button"

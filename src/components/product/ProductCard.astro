@@ -11,14 +11,14 @@ interface Props { product: Product; position: number; total: number }
 const { product: p, position, total } = Astro.props;
 ---
 <article
-  class="carousel-card absolute left-1/2 top-0 grid h-[552px] w-[401px] grid-cols-2 gap-[14px] overflow-hidden bg-card p-[14px] text-white"
+  class="carousel-card absolute left-1/2 top-0 grid h-[552px] w-[401px] grid-cols-2 gap-[14px] overflow-hidden bg-card p-[14px] text-white max-lg:grid-cols-1"
   data-card
   data-pos={position}
   aria-roledescription="slide"
   aria-label={`Experience ${Number(p.index)} of ${total}`}
 >
   <!-- left: message -->
-  <div class="flex flex-col pt-[2px]">
+  <div class="flex flex-col pt-[2px] max-lg:min-h-[190px] max-lg:px-[4px] max-lg:pb-[4px]">
     <!-- card number, top-left corner (01, 02, 03…) -->
     <span class="text-[15px] font-medium leading-none tracking-[0.08em] text-white/70 tabular-nums">{p.index}</span>
     <p class="label mt-[22px] text-[11px] text-orange">{e.label}</p>
@@ -35,7 +35,7 @@ const { product: p, position, total } = Astro.props;
   </div>
 
   <!-- right: image-frame skeleton -->
-  <div class="exp-skeleton relative grid place-items-center overflow-hidden border border-white/10 bg-white/[0.035]" role="img" aria-label={e.imageAlt}>
+  <div class="exp-skeleton relative grid place-items-center overflow-hidden border border-white/10 bg-white/[0.035] max-lg:order-first max-lg:aspect-[4/3]" role="img" aria-label={e.imageAlt}>
     <Icon name="image" size={30} strokeWidth={1} class="text-white/20" />
     <!-- corner ticks, echoing the hero photo's frame marks -->
     <span class="absolute left-[8px] top-[8px] size-[10px] border-l border-t border-white/25" aria-hidden="true"></span>

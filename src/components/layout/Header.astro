@@ -4,7 +4,7 @@ import Wordmark from '@/components/ui/Wordmark.astro';
 import { nav } from '@/data/site';
 ---
 <header class="sticky top-0 z-50 flex h-14 border-b border-line bg-paper">
-  <a href="/" class="flex w-[225px] shrink-0 items-center border-r border-line px-6" aria-label="Ian Asser home">
+  <a href="/" class="flex w-[225px] shrink-0 items-center border-r border-line px-6 max-sm:w-auto max-sm:border-r-0 max-sm:px-5" aria-label="Ian Asser home">
     <Wordmark class="text-[19px]" />
   </a>
 
@@ -51,7 +51,7 @@ import { nav } from '@/data/site';
   <!-- was "Search" + "Cart (02)"; now one black "Hire me" block that opens the contact form -->
   <a
     href={nav.hire.href}
-    class="label group ml-auto flex w-[162px] shrink-0 items-center justify-center gap-3 bg-ink text-white transition-colors duration-200 hover:text-orange"
+    class="label group ml-auto flex w-[162px] shrink-0 items-center max-sm:w-[140px] justify-center gap-3 bg-ink text-white transition-colors duration-200 hover:text-orange"
     data-contact-open
     aria-haspopup="dialog"
   >

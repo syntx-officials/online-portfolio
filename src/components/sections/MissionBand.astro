@@ -12,16 +12,18 @@ const textValue = 'mt-[30px] block min-h-[3.6em] text-[18px] font-light leading-
   class="grid bg-ink text-white xl:h-[256px] xl:grid-cols-[262px_157px_repeat(4,minmax(0,1fr))] max-xl:grid-cols-2 md:max-xl:grid-cols-3"
   aria-label={mission.title}
 >
-  <div class="flex flex-col px-[34px] pt-[34px] pb-8">
+  <!-- phone: intro spans both columns, schools sit two per row, the company badge closes the band -->
+  <div class="flex flex-col px-[34px] pt-[34px] pb-8 max-md:col-span-2 max-sm:px-5">
     <h2 class="label text-[11px]">{mission.title}</h2>
     <p class="mt-[18px] text-[13px] leading-[1.6] text-white/80" data-content="education.lines" data-line-class="block">
       {mission.lines.map((l) => <span class="block">{l}</span>)}
     </p>
-    <ArrowButton href={mission.cta.href} label={mission.cta.label} variant="outline-light" class="mt-auto h-[40px] w-fit min-w-[172px] text-[10px]" />
+    <ArrowButton href={mission.cta.href} label={mission.cta.label} variant="outline-light" class="mt-auto h-[40px] w-fit min-w-[172px] text-[10px] max-md:mt-6" />
   </div>
 
   <!-- company badge: Syntax Technology Solutions name around the "S" logo -->
-  <div class="flex items-center justify-center border-l border-white/15 py-8">
+  <div class="flex items-center justify-center border-l border-white/15 py-8 max-md:order-last max-md:col-span-2 max-md:border-l-0 max-md:border-t">
+
     <div class="relative size-[104px]" role="img" aria-label={mission.badgeCompany}>
       <svg viewBox="0 0 104 104" class="absolute inset-0 size-full" aria-hidden="true">
         <defs><path id="badge-circle" d="M52 52 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" /></defs>
@@ -37,7 +39,7 @@ const textValue = 'mt-[30px] block min-h-[3.6em] text-[18px] font-light leading-
 
   {/* data-edu = row order; level + school are replaced live from Supabase `education` (live-content.ts) */}
   {mission.stats.map((s, i) => (
-    <div class="flex flex-col border-l border-white/15 px-[34px] pt-[34px] pb-8" data-edu={i}>
+    <div class="flex flex-col border-l border-white/15 px-[34px] pt-[34px] pb-8 max-md:border-t max-md:[&:nth-child(odd)]:border-l-0 max-sm:px-5" data-edu={i}>
       <h3 class="label text-[10px] text-white/85" data-edu-level>{s.label}</h3>
       <div class={textValue} data-edu-school>
         {'href' in s ? (
@@ -62,7 +64,7 @@ const textValue = 'mt-[30px] block min-h-[3.6em] text-[18px] font-light leading-
     </div>
   ))}
 
-  <div class="flex flex-col border-l border-white/15 px-[34px] pt-[34px] pb-8">
+  <div class="flex flex-col border-l border-white/15 px-[34px] pt-[34px] pb-8 max-md:border-t max-md:[&:nth-child(odd)]:border-l-0 max-sm:px-5">
     <!-- reserved for the user's future company (logo goes here later) -->
     <h3 class="label max-w-[190px] text-[10px] leading-[1.6] text-white/85" data-content="education.reserved">{mission.certification}</h3>
   </div>

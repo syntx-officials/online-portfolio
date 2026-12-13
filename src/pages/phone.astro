@@ -1,0 +1,84 @@
+---
+// Phone simulator for working on the site: shows any page at real phone width inside a phone frame.
+// Open http://localhost:5173/phone while `npm run dev` runs; the frame reloads by itself when files change.
+// Dev-only: on the live site this address just sends visitors home.
+const isDev = import.meta.env.DEV;
+const devices = [
+  { id: 'iphone', label: 'iPhone 15', w: 393, h: 852 },
+  { id: 'iphone-se', label: 'iPhone SE', w: 375, h: 667 },
+  { id: 'android', label: 'Android (Pixel)', w: 412, h: 915 },
+  { id: 'small', label: 'Small Android', w: 360, h: 780 },
+];
+---
+{isDev ? (
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Phone preview</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100dvh; background: radial-gradient(circle at 50% 30%, #2a2a2a, #0d0d0d 70%); color: #eee; display: flex; flex-direction: column; align-items: center; }
+      .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 14px 12px 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+      .bar select, .bar input, .bar button { font: inherit; text-transform: none; letter-spacing: 0; background: #1b1b1b; color: #eee; border: 1px solid #444; padding: 6px 10px; }
+      .bar button { cursor: pointer; } .bar button:hover { border-color: #ff5a1f; color: #ff5a1f; }
+      .bar input { width: 120px; }
+      .stage { flex: 1; width: 100%; display: grid; place-items: center; padding: 8px 12px 20px; }
+      .phone { position: relative; padding: 14px; border-radius: 54px; background: #111; box-shadow: 0 0 0 2px #3a3a3a, 0 40px 80px -30px #000; transform-origin: top center; }
+      .phone::before { content: ""; position: absolute; top: 24px; left: 50%; translate: -50% 0; width: 96px; height: 26px; border-radius: 20px; background: #000; z-index: 2; pointer-events: none; }
+      .phone.no-notch::before { display: none; }
+      iframe { display: block; border: 0; border-radius: 40px; background: #fff; }
+      .phone.no-notch { border-radius: 36px; } .phone.no-notch iframe { border-radius: 22px; }
+      .note { font-size: 11px; color: #888; padding-bottom: 10px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <label>Device
+        <select id="device">{devices.map((d) => <option value={d.id} data-w={d.w} data-h={d.h}>{d.label} · {d.w}×{d.h}</option>)}</select>
+      </label>
+      <label>Page <input id="path" value="/" spellcheck="false" /></label>
+      <button id="rotate" type="button">Rotate</button>
+      <button id="reload" type="button">Reload</button>
+    </div>
+    <div class="stage" id="stage"><div class="phone" id="phone"><iframe id="screen" title="Site at phone size" src="/"></iframe></div></div>
+    <p class="note">Live preview — updates by itself when the site changes. Scroll and tap inside the phone.</p>
+    <script is:inline>
+      const $ = (id) => document.getElementById(id);
+      const phone = $('phone'), screen = $('screen'), device = $('device'), path = $('path');
+      let landscape = false;
+      const saved = JSON.parse(localStorage.getItem('phone-preview') || '{}');
+      if (saved.device) device.value = saved.device;
+      if (saved.path) { path.value = saved.path; screen.src = saved.path; }
+      const fit = () => {
+        const o = device.selectedOptions[0];
+        let w = +o.dataset.w, h = +o.dataset.h;
+        if (landscape) [w, h] = [h, w];
+        screen.style.width = w + 'px'; screen.style.height = h + 'px';
+        phone.classList.toggle('no-notch', device.value === 'iphone-se' || landscape);
+        const stage = $('stage').getBoundingClientRect();
+        const scale = Math.min(1, (innerHeight - stage.top - 40) / (h + 28), (innerWidth - 24) / (w + 28));
+        phone.style.transform = `scale(${scale})`;
+        phone.style.marginBottom = `${(h + 28) * (scale - 1)}px`;
+        localStorage.setItem('phone-preview', JSON.stringify({ device: device.value, path: path.value }));
+      };
+      device.addEventListener('change', fit);
+      $('rotate').addEventListener('click', () => { landscape = !landscape; fit(); });
+      $('reload').addEventListener('click', () => screen.contentWindow.location.reload());
+      // phones use thin overlay scrollbars: hide the desktop ones inside the frame so widths match a real phone
+      screen.addEventListener('load', () => {
+        const s = screen.contentDocument.createElement('style');
+        s.textContent = 'html{scrollbar-width:none}::-webkit-scrollbar{display:none}';
+        screen.contentDocument.head.append(s);
+      });
+      path.addEventListener('change', () => { screen.src = path.value.startsWith('/') ? path.value : '/' + path.value; fit(); });
+      addEventListener('resize', fit);
+      fit();
+    </script>
+  </body>
+</html>
+) : (
+<html lang="en"><head><meta http-equiv="refresh" content="0; url=/" /><meta name="robots" content="noindex" /><title>Redirecting…</title></head><body></body></html>
+)}

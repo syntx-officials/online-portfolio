@@ -84,9 +84,41 @@
 .carousel-card .card-full { opacity: 0; visibility: hidden; transition: opacity 100ms linear, visibility 0s 100ms; }
 .carousel-card[data-pos="0"] .card-full { opacity: 1; visibility: visible; transition: opacity 240ms var(--ease-out-strong) 300ms, visibility 0s; }
 
+/* Phone / tablet: a swipe row with scroll-snap instead of the stacked slots.
+   The current card is full size; neighbours peek in, dimmed and slightly smaller — the same depth idea as desktop. */
 @media (max-width: 1023px) {
-  .carousel-card { --x: -170px; --y: 0px; --s: 0.848; }
-  .carousel-card:not([data-pos="0"]) { opacity: 0; pointer-events: none; }
+  .carousel-stage {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 6px max(24px, calc((100% - 340px) / 2)) 26px;
+    scrollbar-width: none;
+  }
+  .carousel-stage::-webkit-scrollbar { display: none; }
+  .carousel-card {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: 0 0 min(80vw, 340px);
+    width: auto;
+    height: auto;
+    transform: none;
+    clip-path: none;
+    will-change: auto;
+    scroll-snap-align: center;
+    opacity: 0.45;
+    scale: 0.94;
+    pointer-events: auto;
+    transition: opacity 300ms var(--ease-out-strong), scale 300ms var(--ease-out-strong);
+  }
+  .carousel-card[data-current] { opacity: 1; scale: 1; }
+  .carousel-card:not([data-pos="-2"], [data-pos="-1"], [data-pos="0"], [data-pos="1"], [data-pos="2"]) { opacity: 0.45; pointer-events: auto; }
+  .carousel-card:not([data-pos="0"]) a { pointer-events: auto; }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .carousel-card { transition: none; }
 }
 
 /* ---------- Hero gear: one slow, steady turn every 12s (linear = constant machine speed) ---------- */

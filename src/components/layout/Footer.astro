@@ -13,7 +13,7 @@ const linkAttrs = (l: FooterLink) =>
       : {};
 ---
 <footer class="grid grid-cols-2 bg-ink text-white md:grid-cols-3 xl:h-[272px] xl:grid-cols-[309px_215px_236px_262px_minmax(0,1fr)]">
-  <div class="flex flex-col px-[46px] pt-[58px] pb-10 max-xl:col-span-full">
+  <div class="flex flex-col px-[46px] pt-[58px] pb-10 max-xl:col-span-full max-sm:px-5 max-sm:pt-10 max-sm:pb-6">
     <Wordmark class="text-[26px]" />
     <p class="label mt-auto text-[10px] leading-[1.7] text-white/70 max-xl:mt-8">
       © {brand.year} {brand.fullName}<br />{footer.role}
@@ -21,7 +21,7 @@ const linkAttrs = (l: FooterLink) =>
   </div>
 
   {footer.columns.map((c) => (
-    <nav class="border-l border-white/15 px-[36px] pt-[46px] pb-10" aria-label={c.title}>
+    <nav class="border-l border-white/15 px-[36px] pt-[46px] pb-10 max-md:border-t max-md:[&:nth-child(even)]:border-l-0 max-sm:px-5 max-sm:pt-8 max-sm:pb-8" aria-label={c.title}>
       <h2 class="label text-[11px]">{c.title}</h2>
       <ul class="mt-[26px] space-y-[14px] text-[13px] text-white/75" data-content={c.title === 'Services' ? 'footer.services' : undefined} data-line-tag="li">
         {c.links.map((l) => (
@@ -39,7 +39,7 @@ const linkAttrs = (l: FooterLink) =>
     </nav>
   ))}
 
-  <div class="border-l border-white/15 px-[36px] pt-[46px] pb-10 max-xl:col-span-full max-xl:border-l-0">
+  <div class="border-l border-white/15 px-[36px] pt-[46px] pb-10 max-xl:col-span-full max-xl:border-l-0 max-xl:border-t max-sm:px-5 max-sm:pt-8">
     <h2 class="label text-[11px]" data-content="footer.cta_title">{footer.cta.title}</h2>
     <p class="mt-[18px] text-[13px] leading-[1.55] text-white/75" data-content="footer.cta_text" data-line-class="block">
       {footer.cta.text.map((l) => <span class="block">{l}</span>)}
